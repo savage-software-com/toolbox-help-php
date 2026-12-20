@@ -18,12 +18,16 @@ final class QuestionList implements JsonSerializable
      *                                         new without a search or filter; they are not in $questions then
      * @param int                   $page      from 1
      * @param bool                  $more      there is a next page
+     * @param int|null              $total     the questions of all pages; null from a Help before it
+     * @param int|null              $pageSize  the questions of a page; null from a Help before it
      */
     public function __construct(
         public readonly array $questions = [],
         public readonly array $pinned = [],
         public readonly int $page = 1,
         public readonly bool $more = false,
+        public readonly ?int $total = null,
+        public readonly ?int $pageSize = null,
     ) {
     }
 
@@ -39,6 +43,8 @@ final class QuestionList implements JsonSerializable
             pinned: array_map(static fn (array $q): QuestionSummary => QuestionSummary::fromArray($q), $f->objects('pinned')),
             page: $f->int('page'),
             more: $f->bool('more'),
+            total: array_key_exists('total', $data) ? $f->int('total') : null,
+            pageSize: array_key_exists('page_size', $data) ? $f->int('page_size') : null,
         );
     }
 
@@ -61,6 +67,14 @@ final class QuestionList implements JsonSerializable
      */
     public function jsonSerialize(): array
     {
-        return ['questions' => $this->questions, 'pinned' => $this->pinned, 'page' => $this->page, 'more' => $this->more];
+        $out = ['questions' => $this->questions, 'pinned' => $this->pinned, 'page' => $this->page, 'more' => $this->more];
+        if ($this->total !== null) {
+            $out['total'] = $this->total;
+        }
+        if ($this->pageSize !== null) {
+            $out['page_size'] = $this->pageSize;
+        }
+
+        return $out;
     }
 }
