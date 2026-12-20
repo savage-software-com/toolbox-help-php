@@ -117,13 +117,14 @@ hour or two for a private question's; ask the question again for new ones.
 
 ## Languages
 
-Every call takes the language as its last argument: `nl`, `en` or `it`.
-Without it, the call uses the client's own language
-(`new Client($key, language: 'it')`, or `$help->withLanguage('it')` for a
-copy), and without that Dutch. The client sends it as `lang` and as
-`Accept-Language`; another language goes as `Accept-Language` only, and
-the API picks the nearest it has. Every message is in that language, and a
-question is asked in it.
+Every call takes the language as its last argument: any language of the
+team, such as `da` (chosen at Account › Team › Talen). Without it, the call
+uses the client's own language (`new Client($key, language: 'it')`, or
+`$help->withLanguage('it')` for a copy). The client sends it as `lang` and
+as `Accept-Language`. Questions and the names of categories and tags come
+in it when the team has it, otherwise in the team's main language, and a
+question is asked in it; Help's own messages are in `nl`, `en` or `it`,
+otherwise Dutch.
 
 Times are `DateTimeImmutable` in UTC.
 

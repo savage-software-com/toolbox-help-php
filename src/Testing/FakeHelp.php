@@ -352,13 +352,13 @@ final class FakeHelp implements Transport
     private static function language(Request $request): string
     {
         $lang = $request->query()['lang'] ?? '';
-        if (in_array($lang, Language::ALL, true)) {
+        if (preg_match('/^[a-z]{2,3}$/', $lang) === 1) {
             return $lang;
         }
 
         foreach (explode(',', $request->header('Accept-Language')) as $tag) {
             $primary = strtolower(trim(explode('-', explode(';', $tag)[0])[0]));
-            if (in_array($primary, Language::ALL, true)) {
+            if (preg_match('/^[a-z]{2,3}$/', $primary) === 1) {
                 return $primary;
             }
         }

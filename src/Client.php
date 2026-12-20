@@ -58,7 +58,7 @@ final class Client
      *                                  only from the team's own sites, in a browser
      * @param string         $baseUrl   another Help, such as a local one: http://localhost:9960/api/v1
      * @param Transport|null $transport how requests are sent; CurlTransport when null
-     * @param string|null    $language  the language when a call does not ask for one: nl, en or it
+     * @param string|null    $language  the language when a call does not ask for one, such as da
      * @param string|null    $userAgent the site's name, put before the client's in the User-Agent
      * @param string|null    $session   the session of a member, for the calls that do not give one
      *
@@ -88,7 +88,7 @@ final class Client
 
     /**
      * A copy of the client whose calls are in $language when they do not ask
-     * for another, such as the visitor's: nl, en or it.
+     * for another, such as the visitor's (any language of the team, such as da).
      */
     public function withLanguage(string $language): self
     {
@@ -467,13 +467,13 @@ final class Client
         }
 
         // The language goes both ways: lang, which the API reads first, when
-        // it is one of its own; Accept-Language for any other, so the API
-        // picks the nearest it has.
+        // it is a plain language such as da; Accept-Language always, so the
+        // API picks the nearest it has.
         $language ??= $this->language;
         if ($language !== null && preg_match('/^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$/', $language) === 1) {
             $headers['Accept-Language'] = $language;
 
-            if (in_array(strtolower($language), Language::ALL, true)) {
+            if (preg_match('/^[a-z]{2,3}$/', strtolower($language)) === 1) {
                 $query['lang'] = strtolower($language);
             }
         }

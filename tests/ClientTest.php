@@ -615,8 +615,13 @@ final class ClientTest extends TestCase
         self::assertSame(['mine' => '1', 'lang' => 'nl'], $stub->last()->query());
         self::assertSame('other', $stub->last()->header('Help-Member'));
 
-        // A language the API does not have goes as Accept-Language only, so
-        // the API picks the nearest.
+        // Any language of the team goes as lang too, such as Danish (HLP-105).
+        $client->me(language: 'da');
+        self::assertSame(['lang' => 'da'], $stub->last()->query());
+        self::assertSame('da', $stub->last()->header('Accept-Language'));
+
+        // A tag with a region goes as Accept-Language only, so the API picks
+        // the nearest.
         $client->me(language: 'de-CH');
         self::assertSame([], $stub->last()->query());
         self::assertSame('de-CH', $stub->last()->header('Accept-Language'));

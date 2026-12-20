@@ -241,7 +241,10 @@ final class ContractTest extends TestCase
         $properties = Contract::load()->schemas()['QuestionSummary']['properties'] ?? null;
         self::assertIsArray($properties);
         self::assertIsArray($properties['language'] ?? null);
-        self::assertSame($properties['language']['enum'] ?? null, Language::ALL);
+        // Any language of the team, such as da (HLP-105); Language::ALL are
+        // the languages of the messages.
+        self::assertNull($properties['language']['enum'] ?? null);
+        self::assertSame('^[a-z]{2,3}$', $properties['language']['pattern'] ?? null);
 
         $constants = static fn (string $class): array => class_exists($class)
             ? array_values((new ReflectionClass($class))->getConstants(ReflectionClassConstant::IS_PUBLIC))
@@ -251,7 +254,7 @@ final class ContractTest extends TestCase
             $parameters = self::parameters($operation['operation']);
 
             self::assertIsArray($parameters['lang']['schema'] ?? null, $operation['id'] . ' takes lang');
-            self::assertSame(Language::ALL, $parameters['lang']['schema']['enum'] ?? null, $operation['id']);
+            self::assertSame('^[a-z]{2,3}$', $parameters['lang']['schema']['pattern'] ?? null, $operation['id']);
 
             if ($operation['id'] === 'listQuestions') {
                 self::assertIsArray($parameters['sort']['schema'] ?? null);
