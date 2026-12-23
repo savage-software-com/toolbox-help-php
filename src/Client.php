@@ -33,7 +33,7 @@ final class Client
     public const DEFAULT_BASE_URL = 'https://help.savage-software.com/api/v1';
 
     /** The version of this client, sent in its User-Agent. */
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
     /** The header that carries the session of a member. */
     public const MEMBER_HEADER = 'Help-Member';
