@@ -38,6 +38,9 @@ final class Client
     /** The header that carries the session of a member. */
     public const MEMBER_HEADER = 'Help-Member';
 
+    /** The header that carries the internet address of the visitor a server asks for. */
+    public const VISITOR_HEADER = 'Help-Visitor';
+
     /** A call that sends no session. */
     private const NO_MEMBER = 0;
 
@@ -61,6 +64,7 @@ final class Client
      * @param string|null    $language  the language when a call does not ask for one, such as da
      * @param string|null    $userAgent the site's name, put before the client's in the User-Agent
      * @param string|null    $session   the session of a member, for the calls that do not give one
+     * @param string|null    $visitor   the internet address of the visitor (withVisitor)
      *
      * @throws InvalidKeyException when $key is no key of a team
      */
@@ -71,6 +75,7 @@ final class Client
         private readonly ?string $language = null,
         ?string $userAgent = null,
         private readonly ?string $session = null,
+        private readonly ?string $visitor = null,
     ) {
         $key = trim($key);
         if (preg_match('/^help_[sp]k_[\x21-\x7E]+$/', $key) !== 1) {
@@ -92,7 +97,7 @@ final class Client
      */
     public function withLanguage(string $language): self
     {
-        return new self($this->key, $this->baseUrl, $this->transport, $language, $this->site, $this->session);
+        return new self($this->key, $this->baseUrl, $this->transport, $language, $this->site, $this->session, $this->visitor);
     }
 
     /**
@@ -101,7 +106,20 @@ final class Client
      */
     public function withSession(?string $session): self
     {
-        return new self($this->key, $this->baseUrl, $this->transport, $this->language, $this->site, $session);
+        return new self($this->key, $this->baseUrl, $this->transport, $this->language, $this->site, $session, $this->visitor);
+    }
+
+    /**
+     * A copy of the client that says for whom its calls are: the visitor's
+     * internet address, sent with a secret key only. Help then limits each
+     * visitor on their own, so that one of them cannot use up the limit of
+     * the whole site. Give $_SERVER['REMOTE_ADDR'], or the address the site's
+     * own proxy saw, never a header a visitor can write. Something that is no
+     * address is not sent.
+     */
+    public function withVisitor(?string $address): self
+    {
+        return new self($this->key, $this->baseUrl, $this->transport, $this->language, $this->site, $this->session, $address);
     }
 
     /**
@@ -438,6 +456,10 @@ final class Client
             'Accept' => 'application/json',
             'User-Agent' => $this->userAgent,
         ];
+
+        if ($this->isSecret() && filter_var($this->visitor, FILTER_VALIDATE_IP) !== false) {
+            $headers[self::VISITOR_HEADER] = (string) $this->visitor;
+        }
 
         // The session, when the call is for a member or may be. A session
         // that HTTP cannot carry is not sent: Help answers that the member

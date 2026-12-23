@@ -289,7 +289,7 @@ final class ContractTest extends TestCase
             (new ReflectionClass(Client::class))->getMethods(ReflectionMethod::IS_PUBLIC),
         );
 
-        $extra = array_diff($public, $seen, ['__construct', 'withLanguage', 'withSession', 'isSecret']);
+        $extra = array_diff($public, $seen, ['__construct', 'withLanguage', 'withSession', 'withVisitor', 'isSecret']);
         self::assertSame([], array_values($extra), 'public methods of the client that are no operation');
     }
 

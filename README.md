@@ -104,6 +104,21 @@ do with a question (answer, accept, mark): show only those buttons.
 A call for a member without a session throws a `NoSessionException` and
 sends nothing.
 
+## Visitors
+
+Help limits a team's secret key to 300 requests a minute, 30 of them
+changes, for the whole site. Say for whom the calls are, and one visitor
+cannot use that up for everyone: they then have 100 a minute of their own,
+10 of them changes.
+
+```php
+$help = $help->withVisitor($_SERVER['REMOTE_ADDR']);
+```
+
+Give the address of the connection, or the one your own proxy saw; never a
+header a visitor can write themselves, such as `X-Forwarded-For` as it came
+in.
+
 ## Images
 
 ```php

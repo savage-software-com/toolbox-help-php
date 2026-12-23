@@ -83,6 +83,30 @@ final class ClientTest extends TestCase
     }
 
     /**
+     * The visitor goes with a secret key only, as an address and nothing
+     * else, and stays with the copies of the client.
+     */
+    public function testVisitor(): void
+    {
+        $cases = [
+            [FakeHelp::SECRET_KEY, '203.0.113.7', '203.0.113.7'],
+            [FakeHelp::SECRET_KEY, '2001:db8::1', '2001:db8::1'],
+            [FakeHelp::SECRET_KEY, "203.0.113.7\r\nX-Other: 1", null],
+            [FakeHelp::SECRET_KEY, 'unknown', null],
+            [FakeHelp::SECRET_KEY, null, null],
+            [FakeHelp::PUBLIC_KEY, '203.0.113.7', null],
+        ];
+
+        foreach ($cases as [$key, $address, $want]) {
+            $transport = new StubTransport(static fn (): Response => new Response(204, [], ''));
+            $client = (new Client($key, transport: $transport))->withVisitor($address)->withLanguage('en')->withSession('s');
+            $client->signOut();
+
+            self::assertSame($want, $transport->last()->headers[Client::VISITOR_HEADER] ?? null, (string) $address);
+        }
+    }
+
+    /**
      * The team's Help: its name, introduction, address, and its categories
      * and tags with how many questions have them.
      */
