@@ -6,8 +6,12 @@ questions and their answers, searching and filtering, and its customers
 asking, answering and marking, signed in with a code by mail.
 
 ```sh
+composer config repositories.toolbox-help vcs https://github.com/savage-software-com/toolbox-help-php
 composer require savage-software/toolbox-help
 ```
+
+The first line tells Composer where the package is; it fetches it from
+GitHub.
 
 It needs PHP 8.1 or newer with the `curl` and `json` extensions, and
 nothing else. Clients for Go and JavaScript follow the same contract:
